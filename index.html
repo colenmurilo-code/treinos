@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treinos</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Treinos">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#fff;--group:#f2f2f7;--card:#fff;--tx:#000;--sec:#6c6c70;--sep:#d9d9de;--red:#ff3b30;--blue:#007aff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--group:#1c1c1e;--card:#2c2c2e;--tx:#fff;--sec:#98989f;--sep:#38383a;--red:#ff453a;--blue:#0a84ff}}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{max-width:430px;margin:0 auto;display:flex;flex-direction:column;min-height:100vh;min-height:calc(100dvh - env(safe-area-inset-top))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+#cal,#plans{flex:1;display:flex;flex-direction:column}
+#plans{background:var(--group);padding:12px 16px calc(84px + env(safe-area-inset-bottom))}
+#plans h1{padding:8px 0 12px}
+#plans .main{margin:0 0 12px}
+#plans .list{margin-bottom:12px}
+#day{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg);border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom);z-index:1}
+nav button{flex:1;min-height:50px;font-size:13px;font-weight:600;color:var(--sec)}
+nav button[aria-current=true]{color:var(--red)}
+.back{align-self:flex-start;color:var(--red);min-height:44px}
+.plan .open{padding-left:16px;min-width:0}
+.plan .open em{margin-left:auto;padding-right:4px}
+.switch{width:51px;height:31px;border-radius:16px;background:var(--sep);position:relative;flex:none;margin-right:14px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.switch[aria-checked=true]{background:#34c759}
+.switch[aria-checked=true]::after{left:22px}
+h2.note{margin-top:8px}
+h2.group{margin-top:8px}
+.nav{width:100%;text-align:left}
+.main{display:block;margin-top:12px}
+.danger{color:var(--red)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 16px;border-top:.5px solid var(--sep)}
+.field:first-child{border-top:0}
+.field input,.field select,.field textarea{font:inherit;color:var(--tx);background:transparent;border:0;text-align:right;min-width:0;flex:1}
+.field input[type=checkbox]{flex:none;width:22px;height:22px}
+.field.tall{flex-direction:column;align-items:stretch;padding:12px 16px;gap:6px}
+.field.tall textarea{text-align:left;resize:vertical}
+</style>
+</head>
+<body>
+<main>
+<div id="cal">
+<style>
+header{display:flex;justify-content:space-between;align-items:center;padding:4px 16px}
+header button{color:var(--red);min-width:44px;min-height:44px}
+.arrows button{font-size:30px;line-height:1}
+button:disabled{opacity:.3}
+h1{margin:0;padding:0 16px 8px;font-size:34px;letter-spacing:-.02em}
+h1 span{font-weight:400;color:var(--sec);font-size:22px}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wd{font-size:11px;font-weight:600;color:var(--sec);text-align:center;padding-bottom:4px}
+.cell{border-top:.5px solid var(--sep);height:70px;display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:3px;overflow:hidden}
+.num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.cell.today .num{color:var(--red);font-weight:600}
+.cell.sel .num{background:var(--tx);color:var(--bg);font-weight:600}
+.cell.sel.today .num{background:var(--red);color:#fff}
+.pill{font-size:11px;font-weight:600;line-height:15px;width:calc(100% - 4px);border-radius:4px;text-align:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--tx))}
+.pill.done{opacity:.4}
+.g{font-size:11px;color:var(--sec);line-height:13px}
+</style>
+<header><button id="hoje">Hoje</button><div class="arrows"><button id="prev" aria-label="Mês anterior">‹</button><button id="next" aria-label="Próximo mês">›</button></div></header>
+<h1 id="title"></h1>
+<div class="wd"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+<div class="grid" id="grid"></div>
+<style>
+#day{flex:1;background:var(--group);min-height:220px;padding:12px 16px calc(32px + env(safe-area-inset-bottom));border-top:.5px solid var(--sep)}
+h2{font-size:13px;font-weight:400;color:var(--sec);margin:0 4px 8px}
+.list{background:var(--card);border-radius:12px;overflow:hidden}
+.row{display:flex;align-items:center;min-height:52px;border-top:.5px solid var(--sep)}
+.row:first-child{border-top:0}
+.check{width:48px;height:52px;flex:none;display:grid;place-items:center}
+.check i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--c);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+.check[aria-pressed=true] i{background:var(--c);color:#fff}
+.open{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:52px;padding-right:14px}
+.open small{color:var(--sec);font-size:15px;margin-left:auto;padding-right:8px}
+.foot{display:flex;justify-content:center;gap:32px;margin-top:16px}.foot button{color:var(--blue);font-size:15px;min-height:44px}
+.open b{font-weight:400}.open em{font-style:normal;color:var(--sec)}
+</style>
+<section id="day"></section>
+</div>
+<section id="plans" hidden></section>
+</main>
+<nav><button id="tabCal">Calendário</button><button id="tabPlans">Planos</button></nav>
+<style>
+#veil{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:2}
+#veil[hidden]{display:none}
+#sheet{background:var(--group);width:100%;max-width:430px;max-height:88%;overflow:auto;border-radius:14px 14px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;animation:up .28s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 4px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.bar strong{font-size:17px}.bar button{color:var(--blue);font-weight:600;min-height:44px;min-width:44px;text-align:right}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-top:.5px solid var(--sep)}
+.kv:first-child{border-top:0}.kv span:last-child{color:var(--sec);text-align:right}
+.main{width:100%;margin-top:16px;padding:14px;border-radius:12px;background:var(--card);color:var(--blue);font-weight:600}
+</style>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script>
+// App genérico: nenhum treino fica no código. Os planos são criados ou importados no aparelho.
+const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const WEEK=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const COLORS=[['#34c759','Verde'],['#007aff','Azul'],['#af52de','Roxo'],['#ff9500','Laranja'],['#ff2d55','Rosa'],['#8e8e93','Cinza']];
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const pad=n=>String(n).padStart(2,'0');
+const todayIso=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+const shortDate=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+const monthKey=d=>+d.slice(0,4)*12+(+d.slice(5,7))-1;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#8e8e93';
+
+const validDays=days=>!!days&&typeof days==='object'&&!Array.isArray(days)&&
+Object.entries(days).every(([d,l])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Array.isArray(l)&&l.every(i=>i&&typeof i.id==='string'&&typeof i.titulo==='string'&&Array.isArray(i.detalhes)&&i.detalhes.every(Array.isArray)));
+const validPlan=p=>!!p&&typeof p.id==='string'&&typeof p.nome==='string'&&validDays(p.dias);
+
+let plans=(load('planos')||[]).filter(validPlan);
+let done=load('treinos')||{};
+let today=todayIso(),sel=today,month=monthKey(today),tab='cal',current=null,sheet=null;
+
+function save(){
+try{localStorage.setItem('planos',JSON.stringify(plans));localStorage.setItem('treinos',JSON.stringify(done));return true}
+catch(e){alert('Não foi possível salvar neste aparelho.');return false}}
+// Treinos do dia, somando os planos ativos
+const items=d=>plans.filter(p=>p.ativo).flatMap(p=>(p.dias[d]||[]).map(i=>({plan:p,item:i})));
+const keyOf=(d,i)=>d+'_'+i.id;
+function range(){const k=plans.filter(p=>p.ativo).flatMap(p=>Object.keys(p.dias)).concat(today).sort();return[monthKey(k[0])-12,monthKey(k[k.length-1])+12]}
+
+function action(text,fn,cls){const b=el('button','main'+(cls?' '+cls:''),text);b.onclick=fn;return b}
+function link(title,detail,fn){const b=el('button','kv nav');b.append(el('span','',title),el('span','',(detail?detail+'  ':'')+'›'));b.onclick=fn;return b}
+
+function render(){
+$('cal').hidden=tab!=='cal';$('plans').hidden=tab!=='plans';
+$('tabCal').setAttribute('aria-current',tab==='cal');$('tabPlans').setAttribute('aria-current',tab==='plans');
+if(tab==='cal')renderCalendar();else renderPlans();
+renderSheet()}
+
+function renderCalendar(){
+const y=Math.floor(month/12),m=month%12,[first,last]=range();
+$('title').textContent=MONTHS[m]+' ';$('title').append(el('span','',y));
+$('prev').disabled=month<=first;$('next').disabled=month>=last;
+const g=$('grid');g.textContent='';
+const blank=new Date(Date.UTC(y,m,1)).getUTCDay(),n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+for(let k=0;k<blank;k++)g.append(el('div','cell'));
+for(let d=1;d<=n;d++){
+const day=y+'-'+pad(m+1)+'-'+pad(d),list=items(day);
+const c=el('button','cell'+(day===today?' today':'')+(day===sel?' sel':''));
+c.setAttribute('aria-label',[d+' de '+MONTHS[m]].concat(list.map(x=>x.item.titulo)).join(', '));
+c.append(el('span','num',d));
+list.forEach(({item:i})=>{
+if(i.etiqueta){const p=el('span','pill'+(done[keyOf(day,i)]?' done':''),i.etiqueta);p.style.setProperty('--c',color(i.cor));c.append(p)}
+else if(i.letra)c.append(el('span','g',i.letra))});
+c.onclick=()=>{sel=day;render()};g.append(c)}
+for(let k=(blank+n)%7;k>0&&k<7;k++)g.append(el('div','cell'));
+renderDay()}
+
+function renderDay(){
+const s=$('day');s.textContent='';
+if(!plans.length){s.append(el('h2','','Nenhum plano ainda.'),action('Importar plano',()=>$('file').click()),action('Criar plano',newPlan));return}
+const d=new Date(sel+'T00:00:00Z');
+s.append(el('h2','',WEEK[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MONTHS[d.getUTCMonth()].toLowerCase()));
+const list=el('div','list');
+items(sel).forEach(({plan,item:i})=>{
+const key=keyOf(sel,i),w=el('div','row');w.style.setProperty('--c',color(i.cor));
+const c=el('button','check');c.setAttribute('aria-label','Concluído');c.setAttribute('aria-pressed',!!done[key]);c.append(el('i','',done[key]?'✓':''));c.onclick=()=>toggle(key);
+const o=el('button','open');o.append(el('b','',i.titulo),el('small','',i.resumo||''),el('em','','›'));
+o.onclick=()=>show({plan,date:sel,item:i});w.append(c,o);list.append(w)});
+if(!list.children.length)list.append(el('div','kv',plans.some(p=>p.ativo&&sel in p.dias)?'Descanso':'Sem treino'));
+s.append(list)}
+
+function renderPlans(){
+const s=$('plans');s.textContent='';
+const p=plans.find(x=>x.id===current);
+if(p)return renderPlan(s,p);
+s.append(el('h1','','Planos'));
+if(plans.length){
+const list=el('div','list');
+plans.forEach(plan=>{
+const row=el('div','row plan'),name=el('button','open');
+name.append(el('b','',plan.nome),el('em','','›'));name.onclick=()=>{current=plan.id;render();scrollTo(0,0)};
+const sw=el('button','switch');sw.setAttribute('role','switch');sw.setAttribute('aria-checked',!!plan.ativo);sw.setAttribute('aria-label','Mostrar '+plan.nome+' no calendário');
+sw.onclick=()=>{plan.ativo=!plan.ativo;save();render()};
+row.append(name,sw);list.append(row)});
+s.append(list,el('h2','note','Planos ligados aparecem no calendário.'))}
+s.append(action('Criar plano',newPlan),action('Importar',()=>$('file').click()));
+if(plans.length)s.append(action('Salvar cópia',backup))}
+
+function renderPlan(s,p){
+const back=el('button','back','‹ Planos');back.onclick=()=>{current=null;render()};
+s.append(back,el('h1','',p.nome),action('Novo treino',()=>edit(p,null,null)));
+const all=Object.keys(p.dias).sort().flatMap(d=>p.dias[d].map(i=>({d,i})));
+const group=(title,rows)=>{if(!rows.length)return;const list=el('div','list');
+rows.forEach(({d,i})=>list.append(link(shortDate(d).slice(0,5)+'  '+i.titulo,i.resumo,()=>edit(p,d,i))));
+s.append(el('h2','group',title),list)};
+group('Próximos',all.filter(x=>x.d>=today));
+group('Anteriores',all.filter(x=>x.d<today).reverse());
+s.append(action('Renomear',()=>{const n=(prompt('Nome do plano',p.nome)||'').trim();if(n){p.nome=n;save();render()}}),
+action('Apagar plano',()=>{if(!confirm('Apagar "'+p.nome+'" e todos os treinos dele?'))return;plans=plans.filter(x=>x!==p);current=null;save();render()},'danger'))}
+
+function newPlan(){
+const n=(prompt('Nome do plano','Treino '+(plans.length+1))||'').trim();if(!n)return;
+const p={id:uid(),nome:n,ativo:true,dias:{}};plans.push(p);current=p.id;tab='plans';save();render()}
+
+function show(s){sheet=s;renderSheet()}
+function close(){sheet=null;renderSheet()}
+function bar(title){const b=el('div','bar'),x=el('button','','Fechar');x.onclick=close;b.append(el('strong','',title),x);return b}
+
+function renderSheet(){
+$('veil').hidden=!sheet;if(!sheet||sheet.form)return;
+const{plan,date,item:i}=sheet,sh=$('sheet'),key=keyOf(date,i);sh.textContent='';
+const list=el('div','list');
+i.detalhes.forEach(([a,b])=>{const k=el('div','kv');k.append(el('span','',a),el('span','',b||''));list.append(k)});
+sh.append(el('div','grab'),bar(i.titulo+(i.resumo?' · '+i.resumo:'')));
+if(i.detalhes.length)sh.append(list);
+if(i.nota)sh.append(el('h2','note',i.nota));
+sh.append(action(done[key]?'Desmarcar':'Marcar como concluído',()=>toggle(key)),action('Editar',()=>edit(plan,date,i)))}
+
+// Formulário de treino: novo (date e item nulos) ou edição
+function edit(plan,date,item){
+sheet={form:true};$('veil').hidden=false;
+const sh=$('sheet');sh.textContent='';sh.scrollTop=0;
+const form=el('form'),list=el('div','list');
+const field=(label,input,cls)=>{const l=el('label','field'+(cls?' '+cls:''));l.append(el('span','',label),input);list.append(l);return l};
+const input=(type,value)=>{const e=el(type==='area'?'textarea':'input');if(type!=='area')e.type=type;else e.rows=4;e.value=value||'';return e};
+const select=(options,value)=>{const e=el('select');options.forEach(([v,t])=>{const o=el('option','',t);o.value=v;e.append(o)});e.value=value;return e};
+const kind=select([['run','Corrida'],['gym','Musculação']],item&&item.letra?'gym':'run');
+const name=input('text',item&&item.titulo);name.required=true;name.maxLength=40;
+const letter=input('text',item&&item.letra);letter.maxLength=2;
+const summary=input('text',item&&item.resumo);summary.maxLength=40;
+const tint=select(COLORS,item?color(item.cor):'#34c759');
+if(tint.selectedIndex<0)tint.selectedIndex=0;
+const day=input('date',date||sel);day.required=true;
+const details=input('area',item?item.detalhes.map(([a,b])=>b?a+': '+b:a).join('\n'):'');
+details.placeholder='Um por linha\nVelocidade: 9 km/h';
+const note=input('text',item&&item.nota);
+field('Tipo',kind);field('Nome',name);const letterRow=field('Letra',letter);field('Resumo',summary);field('Cor',tint);field('Data',day);
+let repeat,times,all;
+if(!item){
+repeat=select([['0','Não'],['7','Toda semana'],['2','Dia sim, dia não'],['4','A cada 4 dias']],'0');times=input('number','4');times.min=2;times.max=52;
+field('Repetir',repeat);const t=field('Vezes',times);t.hidden=true;repeat.onchange=()=>t.hidden=repeat.value==='0'}
+field('Detalhes',details,'tall');field('Observação',note);
+if(item){all=el('input');all.type='checkbox';field('Aplicar aos próximos "'+item.titulo+'"',all)}
+const sync=()=>letterRow.hidden=kind.value!=='gym';kind.onchange=sync;sync();
+const ok=el('button','main','Salvar');ok.type='submit';
+form.append(list,ok);
+if(item)form.append(action('Apagar treino',()=>{
+const targets=matches(plan,date,item,all.checked);
+if(!confirm(targets.length>1?'Apagar '+targets.length+' treinos?':'Apagar este treino?'))return;
+targets.forEach(t=>take(plan,t.d,t.i));save();close();render()},'danger'));
+form.lastChild.type=item?'button':'submit';
+form.onsubmit=e=>{e.preventDefault();
+const title=name.value.trim();if(!title)return;
+const gym=kind.value==='gym';
+const data={titulo:title,resumo:summary.value.trim(),cor:tint.value,nota:note.value.trim(),
+detalhes:details.value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const k=x.indexOf(': ');return k<0?[x,'']:[x.slice(0,k),x.slice(k+2)]})};
+if(gym)data.letra=letter.value.trim()||title[0].toUpperCase();else data.etiqueta=title;
+if(!item){
+const step=+repeat.value,count=step?Math.min(52,Math.max(2,+times.value||2)):1,id=uid();
+for(let k=0;k<count;k++)put(plan,addDays(day.value,k*step),Object.assign({id},data))}
+else{
+// Só o que foi alterado vale para os próximos, preservando a distância e as séries de cada um
+const changed=Object.keys(data).filter(k=>JSON.stringify(data[k])!==JSON.stringify(k==='detalhes'?item.detalhes.map(([a,b])=>[a,b||'']):item[k]||''));
+const shift=Math.round((Date.parse(day.value)-Date.parse(date))/864e5);
+const moved=matches(plan,date,item,all.checked).map(t=>{const mark=done[keyOf(t.d,t.i)];take(plan,t.d,t.i);delete done[keyOf(t.d,t.i)];return{to:addDays(t.d,shift),old:t.i,mark}});
+moved.forEach(t=>{const next=Object.assign({},t.old);changed.forEach(k=>next[k]=data[k]);if('letra'in data)delete next.etiqueta;else delete next.letra;const placed=put(plan,t.to,next);if(t.mark)done[keyOf(t.to,placed)]=true})}
+save();sel=day.value;month=monthKey(sel);close();render()};
+sh.append(el('div','grab'),bar(item?'Editar treino':'Novo treino'),form)}
+
+function matches(plan,date,item,following){
+if(!following)return[{d:date,i:item}];
+return Object.keys(plan.dias).filter(d=>d>=date).sort().flatMap(d=>plan.dias[d].filter(i=>i.titulo===item.titulo).map(i=>({d,i})))}
+function take(plan,d,item){plan.dias[d]=plan.dias[d].filter(i=>i!==item)}
+// Mantém o id único no dia, para as marcações não se misturarem entre planos
+function put(plan,d,item){
+if(plans.some(p=>(p.dias[d]||[]).some(i=>i.id===item.id)))item.id=uid();
+(plan.dias[d]=plan.dias[d]||[]).push(item);return item}
+
+function toggle(key){done[key]=!done[key];save();render()}
+
+// A cópia leva planos e marcações; serve de backup e para passar a outro aparelho
+async function backup(){
+const text=JSON.stringify({formato:'treinos-2',planos:plans,concluidos:done},null,1);
+const file=new File([text],'treinos-copia-'+today+'.json',{type:'application/json'});
+if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+const a=el('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+// Planos novos são somados; um plano repetido só é substituído com confirmação
+function importText(text){
+let data=null;try{data=JSON.parse(text.replace(/^﻿/,''))}catch(e){}
+if(!data||data.formato!=='treinos-2'||!Array.isArray(data.planos)||!data.planos.length||!data.planos.every(validPlan))return alert('Este arquivo não é um plano de treinos.');
+data.planos.forEach(p=>{
+const k=plans.findIndex(x=>x.id===p.id);
+if(k<0)plans.push(p);else if(confirm('Substituir "'+plans[k].nome+'" pela versão do arquivo?'))plans[k]=p});
+done=Object.assign({},data.concluidos,done);
+if(!save())return;
+sel=today;month=monthKey(today);tab='cal';render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importText(await f.text())};
+
+$('veil').onclick=e=>{if(e.target===$('veil')&&!(sheet&&sheet.form))close()};
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('tabCal').onclick=()=>{tab='cal';render()};
+$('tabPlans').onclick=()=>{tab='plans';current=null;render()};
+function go(step){const to=month+step,[first,last]=range();if(to<first||to>last)return;month=to;
+sel=monthKey(today)===to?today:Math.floor(to/12)+'-'+pad(to%12+1)+'-01';render()}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('hoje').onclick=()=>{sel=today;month=monthKey(today);render()};
+let x0=null,y0=null;
+$('grid').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+$('grid').addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))go(dx<0?1:-1)},{passive:true});
+// Reaberto em outro dia: volta para a data atual
+function refresh(){const t=todayIso();if(t===today)return;today=t;if(!(sheet&&sheet.form)){sel=t;month=monthKey(t);sheet=null;render()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+addEventListener('pageshow',refresh);
+render();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
