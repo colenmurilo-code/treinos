@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Treinos</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com; frame-src https://*.firebaseapp.com https://apis.google.com; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -111,6 +111,8 @@ h2{font-size:13px;font-weight:400;color:var(--sec);margin:0 4px 8px}
 </style>
 <div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
+<script src="config.js"></script>
+<script src="sync.js"></script>
 <script>
 // App genérico: nenhum treino fica no código. Os planos são criados ou importados no aparelho.
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -135,7 +137,8 @@ let plans=(load('planos')||[]).filter(validPlan);
 let done=load('treinos')||{};
 let today=todayIso(),sel=today,month=monthKey(today),tab='cal',current=null,sheet=null;
 
-function save(){
+function save(){const ok=store();if(ok)merge();return ok}
+function store(){
 try{localStorage.setItem('planos',JSON.stringify(plans));localStorage.setItem('treinos',JSON.stringify(done));return true}
 catch(e){alert('Não foi possível salvar neste aparelho.');return false}}
 // Treinos do dia, somando os planos ativos
@@ -173,7 +176,7 @@ renderDay()}
 
 function renderDay(){
 const s=$('day');s.textContent='';
-if(!plans.length){s.append(el('h2','','Nenhum plano ainda.'),action('Importar plano',()=>$('file').click()),action('Criar plano',newPlan));return}
+if(!plans.length){s.append(el('h2','','Nenhum plano ainda.'),action('Importar plano',()=>$('file').click()),action('Criar plano',newPlan));account(s);return}
 const d=new Date(sel+'T00:00:00Z');
 s.append(el('h2','',WEEK[d.getUTCDay()]+', '+d.getUTCDate()+' de '+MONTHS[d.getUTCMonth()].toLowerCase()));
 const list=el('div','list');
@@ -200,7 +203,8 @@ sw.onclick=()=>{plan.ativo=!plan.ativo;save();render()};
 row.append(name,sw);list.append(row)});
 s.append(list,el('h2','note','Planos ligados aparecem no calendário.'))}
 s.append(action('Criar plano',newPlan),action('Importar',()=>$('file').click()));
-if(plans.length)s.append(action('Salvar cópia',backup))}
+if(plans.length)s.append(action('Salvar cópia',backup));
+account(s)}
 
 function renderPlan(s,p){
 const back=el('button','back','‹ Planos');back.onclick=()=>{current=null;render()};
@@ -219,7 +223,7 @@ const n=(prompt('Nome do plano','Treino '+(plans.length+1))||'').trim();if(!n)re
 const p={id:uid(),nome:n,ativo:true,dias:{}};plans.push(p);current=p.id;tab='plans';save();render()}
 
 function show(s){sheet=s;renderSheet()}
-function close(){sheet=null;renderSheet()}
+function close(){sheet=null;renderSheet();merge()}
 function bar(title){const b=el('div','bar'),x=el('button','','Fechar');x.onclick=close;b.append(el('strong','',title),x);return b}
 
 function renderSheet(){
@@ -330,6 +334,7 @@ function refresh(){const t=todayIso();if(t===today)return;today=t;if(!(sheet&&sh
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 addEventListener('pageshow',refresh);
 render();
+startCloud();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js');
 </script>
 </body>
