@@ -1,6 +1,6 @@
 // Rede primeiro (pega atualizações); sem internet, usa a cópia salva.
 // Não mexe no localStorage, onde ficam as marcações.
-const CACHE='treinos-v4';
+const CACHE='treinos-v5';
 const FILES=['./','index.html','config.js','sync.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('treinos-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
