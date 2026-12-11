@@ -32,7 +32,7 @@ function go(step){
   month=to;sel=monthKey(today)===to?today:Math.floor(to/12)+'-'+pad(to%12+1)+'-01';render()
 }
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
-$('hoje').onclick=()=>{sel=today;month=monthKey(today);render()};
+$('title').onclick=()=>{sel=today;month=monthKey(today);render()};
 
 // Arrastar o calendário para os lados muda o mês
 let x0=null,y0=null;

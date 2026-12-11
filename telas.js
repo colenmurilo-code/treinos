@@ -24,7 +24,7 @@ function renderCalendar(){
   for(let k=0;k<blank;k++)g.append(el('div','cell'));
   for(let d=1;d<=n;d++)g.append(dayCell(y+'-'+pad(m+1)+'-'+pad(d),d,MONTHS[m]));
   for(let k=(blank+n)%7;k>0&&k<7;k++)g.append(el('div','cell'));
-  renderWeek();
+  renderProgress();
   renderDay()
 }
 
@@ -43,20 +43,19 @@ function dayCell(day,number,monthName){
   return c
 }
 
-// Segunda a domingo da semana do dia escolhido: um traço por treino, pintado quando concluído
-function renderWeek(){
-  const box=$('week');box.textContent='';
-  box.hidden=!plans.length;if(box.hidden)return;
-  const start=monday(sel),end=addDays(start,6);
-  const all=[0,1,2,3,4,5,6].flatMap(k=>{const d=addDays(start,k);return items(d).map(({item})=>({item,ok:!!done[keyOf(d,item)]}))});
+// Progresso da corrida, até o último treino do plano (o teste). A musculação não entra.
+function renderProgress(){
+  const box=$('progress');box.textContent='';
+  const days=[...new Set(plans.filter(p=>p.ativo).flatMap(p=>Object.keys(p.dias)))].sort();
+  const all=days.flatMap(d=>items(d).filter(({item})=>item.id==='run').map(({item})=>({d,item,ok:!!done[keyOf(d,item)]})));
+  box.hidden=!all.length;if(box.hidden)return;
   const count=all.filter(x=>x.ok).length;
-  const top=el('div','week-top'),total=el('strong','',count);
-  total.append(el('small','',' de '+all.length+(all.length===1?' treino':' treinos')));
-  const label=(start===monday(today)?'Esta semana':'Semana')+' · '+shortDate(start).slice(0,5)+' a '+shortDate(end).slice(0,5);
-  top.append(el('span','',label),total);
-  const bars=el('div','bars');
-  all.forEach(({item,ok})=>{const b=el('i',ok?'on':'');b.style.setProperty('--c',tone(item.cor));bars.append(b)});
-  box.append(top,bars)
+  const top=el('div','total-top'),total=el('strong','',count);
+  total.append(el('small','',' de '+all.length+(all.length===1?' corrida':' corridas')));
+  top.append(el('span','',shortDate(all[0].d).slice(0,5)+' a '+shortDate(all[all.length-1].d).slice(0,5)+' · '+Math.round(count/all.length*100)+'%'),total);
+  const squares=el('div','squares');
+  all.forEach(({d,item,ok})=>{const b=el('i',(ok?'on':'')+(d===today?' now':''),ok?'✓':'');b.title=item.titulo+' · '+shortDate(d).slice(0,5);b.style.setProperty('--c',tone(item.cor));squares.append(b)});
+  box.append(top,squares)
 }
 
 function renderDay(){

@@ -15,7 +15,6 @@ const pad=n=>String(n).padStart(2,'0');
 const todayIso=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
 const addDays=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
 const weekDay=d=>new Date(d+'T00:00:00Z').getUTCDay();   // 0 = domingo
-const monday=d=>addDays(d,-((weekDay(d)+6)%7));          // segunda da semana de d
 const shortDate=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 const monthKey=d=>+d.slice(0,4)*12+(+d.slice(5,7))-1;
 
