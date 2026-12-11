@@ -1,7 +1,8 @@
 // Rede primeiro (pega atualizações); sem internet, usa a cópia salva.
 // Não mexe no localStorage, onde ficam as marcações.
-const CACHE='treinos-v5';
-const FILES=['./','index.html','config.js','sync.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
+// A cada atualização publicada, suba o número do CACHE
+const CACHE='treinos-v6';
+const FILES=['./','index.html','estilo.css','dados.js','telas.js','painel.js','app.js','config.js','sync.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('treinos-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
