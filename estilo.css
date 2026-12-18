@@ -32,15 +32,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .arrows button{min-width:40px;min-height:40px;font-size:24px;line-height:1}
 
 /* 4. Progresso geral */
-#progress{margin:0 12px 10px;padding:12px 16px 14px;border-radius:18px;background:var(--hero);color:var(--on-hero)}
+#progress{margin:0 12px 10px;padding:14px 16px 16px;border-radius:18px;background:var(--card)}
 .total-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.total-top span{font-size:13px;color:var(--hero-sec)}
-.total-top strong{font:800 22px/1 var(--round)}
-.total-top strong small{font:500 13px var(--round);color:var(--hero-sec)}
-.squares{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:3px;margin-top:10px}
-.squares i{aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font:800 11px/1 var(--round);font-style:normal;color:#fff;background:color-mix(in srgb,var(--c) 38%,var(--hero));box-shadow:inset 0 0 0 1.5px var(--c)}
-.squares i.on{background:var(--c)}
-.squares i.now{outline:1.5px solid var(--on-hero);outline-offset:1px}
+.total-top span{font-size:13px;color:var(--sec)}
+.total-top strong{font:600 16px/1.2 var(--round)}
+.bar{height:4px;border-radius:4px;margin-top:11px;background:var(--sep);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 /* 5. Mês */
 .month{margin:0 12px;padding:8px 4px 4px;border-radius:18px;background:var(--card)}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}

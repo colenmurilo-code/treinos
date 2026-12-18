@@ -50,12 +50,12 @@ function renderProgress(){
   const all=days.flatMap(d=>items(d).filter(({item})=>item.id==='run').map(({item})=>({d,item,ok:!!done[keyOf(d,item)]})));
   box.hidden=!all.length;if(box.hidden)return;
   const count=all.filter(x=>x.ok).length;
-  const top=el('div','total-top'),total=el('strong','',count);
-  total.append(el('small','',' de '+all.length+(all.length===1?' corrida':' corridas')));
-  top.append(el('span','',shortDate(all[0].d).slice(0,5)+' a '+shortDate(all[all.length-1].d).slice(0,5)+' · '+Math.round(count/all.length*100)+'%'),total);
-  const squares=el('div','squares');
-  all.forEach(({d,item,ok})=>{const b=el('i',(ok?'on':'')+(d===today?' now':''),ok?'✓':'');b.title=item.titulo+' · '+shortDate(d).slice(0,5);b.style.setProperty('--c',tone(item.cor));squares.append(b)});
-  box.append(top,squares)
+  const last=all[all.length-1],top=el('div','total-top');
+  top.append(el('strong','',count+' de '+all.length+(all.length===1?' corrida':' corridas')),
+    el('span','',(last.item.titulo==='Teste'?'Teste ':'até ')+shortDate(last.d).slice(0,5)));
+  const bar=el('div','bar'),fill=el('i');
+  fill.style.width=count/all.length*100+'%';bar.append(fill);
+  box.append(top,bar)
 }
 
 function renderDay(){
