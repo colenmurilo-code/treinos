@@ -66,6 +66,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .check[aria-pressed=true] i{background:var(--c);color:#fff}
 .open{flex:1;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:56px;padding-right:14px}
 .open b{font:700 17px var(--round)}
+.txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.peek{font-size:13px;color:var(--sec)}
 .open small{color:var(--sec);font-size:15px;margin-left:auto;padding-right:8px}
 .open em{font-style:normal;color:var(--sec)}
 

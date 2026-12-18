@@ -25,7 +25,7 @@ function renderMissSheet(date){
   const sh=$('sheet');sh.textContent='';sh.style.removeProperty('--c');
   sh.append(el('div','grab'),bar('Falta · '+shortDate(date).slice(0,5)),
     action('Tirar a falta',()=>{undoMiss(date);save();close();render()}),
-    el('h2','note','Os treinos voltam um dia.'))
+    el('h2','note','A corrida volta a aparecer como pendente.'))
 }
 
 // Formulário de treino: novo (date e item nulos) ou edição

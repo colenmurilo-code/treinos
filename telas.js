@@ -67,20 +67,45 @@ function renderDay(){
   items(sel).forEach(({plan,item:i})=>{
     const key=keyOf(sel,i),w=el('div','row');w.style.setProperty('--c',tone(i.cor));
     const c=el('button','check');c.setAttribute('aria-label','Concluído');c.setAttribute('aria-pressed',!!done[key]);c.append(el('i','',done[key]?'✓':''));c.onclick=()=>toggle(key);
-    const o=el('button','open');o.append(el('b','',i.titulo),el('small','',i.resumo||''),el('em','','›'));
+    const o=el('button','open'),txt=el('span','txt'),peek=peekOf(i);txt.append(el('b','',i.titulo));if(peek)txt.append(el('span','peek',peek));
+    o.append(txt,el('small','',i.resumo||''),el('em','','›'));
     o.onclick=()=>show({plan,date:sel,item:i});w.append(c,o);list.append(w)
   });
   if(!list.children.length)list.append(el('div','kv',plans.some(p=>p.ativo&&sel in p.dias)?'Descanso':'Sem treino'));
   s.append(list);
   if(missed(sel).length){
-    s.append(el('h2','note','Falta neste dia. Os treinos foram um dia para frente.'));
+    s.append(el('h2','note','Corrida não feita neste dia. Nada mudou de lugar.'));
     if(canUndo(sel))s.append(action('Editar',()=>show({miss:sel})))
   }
-  if(sel<=today&&items(sel).some(({item})=>!done[keyOf(sel,item)]))s.append(action('Faltei neste dia',()=>skip(sel)))
+  // Só a corrida tem "Faltei"; a musculação não empurra nada
+  const runLeft=sel<=today&&items(sel).some(({item})=>item.id==='run'&&!done[keyOf(sel,item)]&&!missed(sel).length);
+  if(runLeft)s.append(action('Faltei neste dia',()=>skip(sel)));
+  // Longão não feito hoje e amanhã livre: dá para passar para amanhã
+  const tomorrow=addDays(today,1);
+  if(sel===today&&!items(tomorrow).length&&items(sel).some(({item})=>item.id==='run'&&item.titulo==='Longo')&&runLeft)
+    s.append(action('Fazer amanhã',()=>{if(confirm('Passar o longão para amanhã, '+shortDate(tomorrow).slice(0,5)+'?')){moveRuns(sel,tomorrow);save();render()}}));
+  if(sel===today)context(s)
+}
+
+// Linhas de apoio na tela de hoje: última musculação e o que vem depois
+function context(s){
+  const g=lastGym(),n=nextDay();
+  if(g)s.append(el('h2','note','Última musculação: '+g.i.titulo+' · '+shortDate(g.d).slice(0,5)));
+  if(n){
+    const label=n.d===addDays(today,1)?'Amanhã':WEEK[weekDay(n.d)];
+    s.append(el('h2','note',label+': '+n.l.map(i=>i.titulo+(i.id==='run'&&i.resumo?' · '+i.resumo:'')).join(' e ')))
+  }
+}
+
+// Ritmo e esforço, para ver o essencial sem abrir o treino
+function peekOf(i){
+  const get=k=>{const f=i.detalhes.find(([a])=>a===k);return f&&f[1]};
+  const pace=get('Pace'),eff=get('Esforço');
+  return pace?'Pace '+pace+(eff?' · esforço '+eff:''):''
 }
 
 function skip(date){
-  if(!confirm('Marcar falta em '+shortDate(date).slice(0,5)+'?\n\nTudo o que não está marcado como feito, deste dia em diante, passa um dia para frente (corrida e musculação).'))return;
+  if(!confirm('Marcar corrida não feita em '+shortDate(date).slice(0,5)+'?\n\nFica só registrado. Nada muda de lugar no plano.'))return;
   addMiss(date);save();render()
 }
 

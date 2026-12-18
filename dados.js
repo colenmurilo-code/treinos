@@ -55,30 +55,39 @@ function matches(plan,date,item,following){
   return Object.keys(plan.dias).filter(d=>d>=date).sort().flatMap(d=>plan.dias[d].filter(i=>i.titulo===item.titulo).map(i=>({d,i})))
 }
 function take(plan,d,item){plan.dias[d]=plan.dias[d].filter(i=>i!==item)}
-// FALTA: os treinos não marcados, do dia da falta em diante, andam um dia para frente.
-// Os já marcados como feitos ficam onde estão. plan.faltas guarda os dias para mostrar e desfazer.
-const pending=(plan,d)=>(plan.dias[d]||[]).filter(i=>!done[keyOf(d,i)]);
+// Corrida = id 'run'. Musculação = id 'gym' ou treino com letra (A, B, C)
+const isGym=i=>i.id==='gym'||!!i.letra;
+// FALTA: só registra que a corrida do dia não foi feita (plan.faltas guarda os dias). Nada muda de lugar.
+// Falta de musculação não é registrada.
+const pending=(plan,d)=>(plan.dias[d]||[]).filter(i=>i.id==='run'&&!done[keyOf(d,i)]);
 const missed=d=>plans.filter(p=>p.ativo&&Array.isArray(p.faltas)&&p.faltas.includes(d));
-// Só a última falta pode ser desfeita, para as datas não se embaralharem
-const canUndo=d=>{const l=missed(d);return l.length>0&&l.every(p=>p.faltas[p.faltas.length-1]===d)};
-function move(plan,from,to){
-  const moving=pending(plan,from);
-  plan.dias[from]=(plan.dias[from]||[]).filter(i=>!moving.includes(i));
-  moving.forEach(i=>put(plan,to,i))
-}
+const canUndo=d=>missed(d).length>0;
 function addMiss(date){
-  plans.filter(p=>p.ativo&&pending(p,date).length).forEach(p=>{
-    // Do último para o primeiro, para nada andar duas vezes
-    Object.keys(p.dias).filter(d=>d>=date).sort().reverse().forEach(d=>move(p,d,addDays(d,1)));
-    p.faltas=(p.faltas||[]).map(f=>f>date?addDays(f,1):f).concat(date)
-  })
+  plans.filter(p=>p.ativo&&pending(p,date).length).forEach(p=>{p.faltas=(p.faltas||[]).filter(f=>f!==date).concat(date)})
 }
 function undoMiss(date){
-  missed(date).forEach(p=>{
-    Object.keys(p.dias).filter(d=>d>date).sort().forEach(d=>move(p,d,addDays(d,-1)));
-    const last=Object.keys(p.dias).sort().pop();if(!p.dias[last].length)delete p.dias[last];
-    p.faltas=p.faltas.filter(f=>f!==date).map(f=>f>date?addDays(f,-1):f)
+  missed(date).forEach(p=>{p.faltas=p.faltas.filter(f=>f!==date)})
+}
+// Passa as corridas ainda não feitas de um dia para outro (usado no longão perdido)
+function moveRuns(from,to){
+  plans.filter(p=>p.ativo).forEach(p=>{
+    const m=pending(p,from);
+    p.dias[from]=(p.dias[from]||[]).filter(i=>!m.includes(i));
+    m.forEach(i=>put(p,to,i))
   })
+}
+// Última musculação marcada como feita, até hoje
+function lastGym(){
+  let last=null;
+  plans.filter(p=>p.ativo).forEach(p=>Object.keys(p.dias).forEach(d=>{
+    if(d<=today)p.dias[d].forEach(i=>{if(isGym(i)&&done[keyOf(d,i)]&&(!last||d>last.d))last={d,i}})
+  }));
+  return last
+}
+// Próximo dia com treino, até 7 dias à frente
+function nextDay(){
+  for(let k=1;k<=7;k++){const d=addDays(today,k),l=items(d);if(l.length)return{d,l:l.map(x=>x.item)}}
+  return null
 }
 
 // Mantém o id único no dia, para as marcações não se misturarem entre planos
