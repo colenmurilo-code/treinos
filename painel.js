@@ -11,9 +11,11 @@ function renderSheet(){
   const{plan,date,item:i}=sheet,sh=$('sheet'),key=keyOf(date,i);sh.textContent='';
   sh.style.setProperty('--c',tone(i.cor));
   const list=el('div','list');
-  i.detalhes.forEach(([a,b])=>{const k=el('div','kv');k.append(el('span','',a),el('span','',b||''));list.append(k)});
+  // "Local" (rua ou esteira) fica guardado no plano, mas não aparece aqui
+  const details=i.detalhes.filter(([a])=>a!=='Local');
+  details.forEach(([a,b])=>{const k=el('div','kv');k.append(el('span','',a),el('span','',b||''));list.append(k)});
   sh.append(el('div','grab'),bar(i.titulo+(i.resumo?' · '+i.resumo:'')));
-  if(i.detalhes.length)sh.append(list);
+  if(details.length)sh.append(list);
   if(i.nota)sh.append(el('h2','note',i.nota));
   sh.append(action(done[key]?'Desmarcar':'Marcar como concluído',()=>toggle(key),done[key]?'':'strong'),action('Editar',()=>edit(plan,date,i)))
 }

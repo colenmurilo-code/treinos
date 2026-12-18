@@ -53,9 +53,9 @@ function renderProgress(){
   const last=all[all.length-1],top=el('div','total-top');
   top.append(el('strong','',count+' de '+all.length+(all.length===1?' corrida':' corridas')),
     el('span','',(last.item.titulo==='Teste'?'Teste ':'até ')+shortDate(last.d).slice(0,5)));
-  const bar=el('div','bar'),fill=el('i');
-  fill.style.width=count/all.length*100+'%';bar.append(fill);
-  box.append(top,bar)
+  const meter=el('div','meter'),fill=el('i');
+  fill.style.width=count/all.length*100+'%';meter.append(fill);
+  box.append(top,meter)
 }
 
 function renderDay(){

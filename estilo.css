@@ -36,8 +36,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .total-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .total-top span{font-size:13px;color:var(--sec)}
 .total-top strong{font:600 16px/1.2 var(--round)}
-.bar{height:4px;border-radius:4px;margin-top:11px;background:var(--sep);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.meter{height:4px;border-radius:4px;margin-top:11px;background:var(--sep);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px;background:var(--accent)}
 /* 5. Mês */
 .month{margin:0 12px;padding:8px 4px 4px;border-radius:18px;background:var(--card)}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
